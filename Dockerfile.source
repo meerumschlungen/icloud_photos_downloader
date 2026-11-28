@@ -1,0 +1,49 @@
+# Source-build image for the homelab fork.
+#
+# The upstream Dockerfile expects prebuilt dist/ binaries (pyinstaller+staticx,
+# produced by GitHub Actions produce-artifacts.yml). This fork-specific file
+# builds the package from source instead; it is referenced only by the fork-only
+# .github/workflows/build-ghcr.yml and is intentionally NOT named Dockerfile so
+# the fork's master stays identical to upstream for clean upstream PRs.
+#
+# All runtime dependencies ship musllinux wheels (cryptography, srp, ...), so a
+# plain `pip install .` on Alpine needs no compilation.
+FROM python:3.15-alpine
+
+# tzdata so tzlocal/pytz resolve the container TZ (the compose sets TZ=Europe/Berlin).
+RUN apk add --no-cache tzdata
+
+WORKDIR /app
+
+# Install the package from source. The web UI templates/static are included via
+# [tool.setuptools.package-data] in pyproject.toml.
+COPY . .
+RUN pip install --no-cache-dir .
+
+# Dispatch on the first argument like the upstream image: `docker run <image> icloudpd ...`
+# or `docker run <image> icloud ...`. The compose passes `icloudpd` as the first arg.
+COPY <<'EOF' /app/entrypoint.sh
+#!/bin/sh
+case "$1" in
+    icloud)
+        shift
+        exec icloud "$@"
+        ;;
+    icloudpd)
+        shift
+        exec icloudpd "$@"
+        ;;
+    *)
+        echo "Error: You must specify either 'icloud' or 'icloudpd' as the first argument."
+        echo "Usage: docker run <image> icloudpd [options]"
+        echo "   or: docker run <image> icloud [options]"
+        exit 1
+        ;;
+esac
+EOF
+RUN chmod +x /app/entrypoint.sh
+
+# The web UI (--mfa-provider webui / --password-provider webui) listens on 8080.
+EXPOSE 8080
+
+ENTRYPOINT ["/app/entrypoint.sh"]
