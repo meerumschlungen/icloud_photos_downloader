@@ -774,14 +774,17 @@ def cli() -> int:
                 user_ns.auto_delete
                 or user_ns.delete_after_download
                 or user_ns.keep_icloud_recent_days is not None
-                or user_ns.prune_orphans
             )
             for user_ns in user_nses
         ):
-            # a listing that is really incomplete must never lead to deletions (#1387)
+            # a listing that is really incomplete must never lead to deletions (#1387).
+            # --prune-orphans is deliberately NOT in this list: it only quarantines
+            # unchanged, tracked files whose photo left the library, never deletes
+            # them, and its own safety gates (complete listing, size+sha256 match,
+            # one-run delay) still apply even when the indexing check was bypassed.
             print(
                 "--ignore-indexing-state cannot be combined with --auto-delete, "
-                "--delete-after-download, --keep-icloud-recent-days or --prune-orphans"
+                "--delete-after-download or --keep-icloud-recent-days"
             )
             return 2
 

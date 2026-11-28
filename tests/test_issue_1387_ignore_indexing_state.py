@@ -203,7 +203,6 @@ class IgnoreIndexingStateCliTest(TestCase):
             ["--delete-after-download"],
             ["--keep-icloud-recent-days", "30"],
             ["--keep-icloud-recent-days", "0"],
-            ["--prune-orphans", "--library", "SharedSync-1234"],
         ]
         for deleting in deleting_options:
             for options in [
@@ -217,10 +216,27 @@ class IgnoreIndexingStateCliTest(TestCase):
                     self.assertEqual(result.exit_code, 2, "exit code")
                     self.assertIn(
                         "--ignore-indexing-state cannot be combined with --auto-delete, "
-                        "--delete-after-download, --keep-icloud-recent-days or --prune-orphans",
+                        "--delete-after-download or --keep-icloud-recent-days",
                         result.output,
                     )
                     run_with_configs.assert_not_called()
+
+    def test_allowed_with_prune_orphans(self) -> None:
+        # prune-orphans only quarantines unchanged, tracked files whose photo left
+        # the library; it never deletes, so it is safe with a possibly-incomplete
+        # listing that --ignore-indexing-state allows (#1387)
+        with mock.patch("icloudpd.cli.run_with_configs", return_value=0) as run_with_configs:
+            result = run_main(
+                [
+                    *self.USER,
+                    "--ignore-indexing-state",
+                    "--prune-orphans",
+                    "--library",
+                    "SharedSync-1234",
+                ]
+            )
+        self.assertEqual(result.exit_code, 0, "exit code")
+        run_with_configs.assert_called_once()
 
     def test_rejected_when_only_one_configuration_deletes(self) -> None:
         with mock.patch("icloudpd.cli.run_with_configs") as run_with_configs:

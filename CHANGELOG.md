@@ -6,6 +6,10 @@
   shared endpoint only lists libraries you were invited to), so a `SharedSync` zone found there
   was classified as private and `--prune-orphans` was skipped for it; it is now classified as a
   shared library regardless of which endpoint served it
+- fix: `--ignore-indexing-state` can now be combined with `--prune-orphans`. Pruning only
+  quarantines unchanged, tracked files whose photo left the library, never deletes them, and its
+  own safety gates (complete listing, size and SHA-256 match, one-run delay) still apply even
+  when the indexing check was bypassed
 
 ## 1.35.0 (2026-11-27)
 

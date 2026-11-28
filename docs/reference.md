@@ -151,10 +151,13 @@ code 2 without doing anything. The rejected combinations are listed with each op
 
     The option is rejected (exit code 2) without a shared library selected with `--library`
     (the default `PrimarySync` is not accepted), when combined with `--delete-after-download`,
-    `--keep-icloud-recent-days`, `--only-print-filenames` or
-    [`--ignore-indexing-state`](ignore-indexing-state-parameter), and when its `--directory`
+    `--keep-icloud-recent-days` or `--only-print-filenames`, and when its `--directory`
     is inside, or contains, the `--directory` of another configuration in the same command.
     An empty shared library is deliberately not pruned; remove its local files manually if intended.
+    Unlike the deleting options, [`--ignore-indexing-state`](ignore-indexing-state-parameter)
+    is allowed with `--prune-orphans`: pruning only quarantines unchanged, tracked files whose
+    photo left the library, never deletes them, and its own safety gates (complete listing,
+    size and SHA-256 match, one-run delay) still apply even when the indexing check was bypassed.
 
     An OS lock on `.icloudpd-prune.lock` prevents overlapping pruning runs
     (`flock` on POSIX, byte-range locking on Windows). The OS releases it when
@@ -267,10 +270,11 @@ code 2 without doing anything. The rejected combinations are listed with each op
     run.
 
     Can't be combined with [`--auto-delete`](auto-delete-parameter),
-    [`--delete-after-download`](delete-after-download-parameter),
-    [`--keep-icloud-recent-days`](keep-icloud-recent-days-parameter) or
-    [`--prune-orphans`](prune-orphans-parameter) (exit code 2), so that an incomplete listing can
-    never lead to deletions.
+    [`--delete-after-download`](delete-after-download-parameter) or
+    [`--keep-icloud-recent-days`](keep-icloud-recent-days-parameter) (exit code 2), so that an
+    incomplete listing can never lead to deletions. [`--prune-orphans`](prune-orphans-parameter)
+    is allowed: it only quarantines unchanged, tracked files whose photo left the library, never
+    deletes them, and its own safety gates still apply even when the indexing check was bypassed.
 
     ```{versionadded} 1.34.0
     ```
