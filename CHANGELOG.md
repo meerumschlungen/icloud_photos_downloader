@@ -10,6 +10,7 @@
 - fix: `--delete-after-download` no longer deletes an asset from iCloud when a requested size failed to download, a `--force-size` size is missing, or a Live Photo lacks the requested `--live-photo-size` video (logging a warning when kept); when a Live Photo's still was already on disk and its video finishes downloading in the current run, all requested files are now present so the asset is deleted from iCloud
 - chore: a pull request template with three questions (tested against a real iCloud account, touches downloading or deleting, AI tool used), a check that they're answered, and `AGENTS.md` (with `CLAUDE.md` pointing to it) for AI coding tools [#1493](https://github.com/icloud-photos-downloader/icloud_photos_downloader/issues/1493)
 - behavior change: with `--skip-live-photos`, `--delete-after-download` keeps Live Photos in iCloud, since their video isn't downloaded (with a startup warning and a debug line per kept Live Photo); to have them deleted, drop `--skip-live-photos`
+- fix: `--ignore-indexing-state` can now be combined with `--prune-orphans`. Pruning only quarantines unchanged, tracked files whose photo left the library, never deletes them, and its own safety gates (complete listing, size and SHA-256 match, one-run delay) still apply even when the indexing check was bypassed
 
 ## 1.35.0 (2026-11-27)
 
