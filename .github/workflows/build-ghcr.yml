@@ -5,14 +5,18 @@
 # It builds from Dockerfile.source (also fork-only) and pushes to
 # ghcr.io/meerumschlungen/icloud_photos_downloader.
 #
-# Triggered on v* tags (matching the upstream release cadence) and manually.
+# Two-branch model: master is a pure upstream mirror (never built here);
+# homelab is the deploy branch (master + this infra). Every push to any
+# branch builds a <branch> tag plus a short-SHA tag, so feature branches
+# created from homelab get buildable images without tagging. `latest` tracks
+# the homelab branch (not the default branch, which is the upstream mirror).
 
 name: Build GHCR Image
 
 on:
   push:
-    tags:
-      - 'v*'
+    branches:
+      - '**'
   workflow_dispatch:
 
 permissions:
@@ -43,8 +47,9 @@ jobs:
         with:
           images: ghcr.io/meerumschlungen/icloud_photos_downloader
           tags: |
-            type=semver,pattern={{version}}
-            type=raw,value=latest,enable={{is_default_branch}}
+            type=ref,event=branch
+            type=sha,prefix=sha-
+            type=raw,value=latest,enable=${{ github.ref == 'refs/heads/homelab' }}
 
       - name: Build and push
         uses: docker/build-push-action@v6
