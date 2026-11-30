@@ -11,6 +11,7 @@
 - chore: a pull request template with three questions (tested against a real iCloud account, touches downloading or deleting, AI tool used), a check that they're answered, and `AGENTS.md` (with `CLAUDE.md` pointing to it) for AI coding tools [#1493](https://github.com/icloud-photos-downloader/icloud_photos_downloader/issues/1493)
 - behavior change: with `--skip-live-photos`, `--delete-after-download` keeps Live Photos in iCloud, since their video isn't downloaded (with a startup warning and a debug line per kept Live Photo); to have them deleted, drop `--skip-live-photos`
 - fix: `--ignore-indexing-state` can now be combined with `--prune-orphans`. Pruning only quarantines unchanged, tracked files whose photo left the library, never deletes them, and its own safety gates (complete listing, size and SHA-256 match, one-run delay) still apply even when the indexing check was bypassed
+- fix: only the library that is used has its indexing state checked (so `--library SharedSync-…` runs even while `PrimarySync` is still indexing, and `--list-libraries` skips indexing checks), and the indexing error message names that library [#1511](https://github.com/icloud-photos-downloader/icloud_photos_downloader/issues/1511)
 
 ## 1.35.0 (2026-11-27)
 
